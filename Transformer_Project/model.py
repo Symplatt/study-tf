@@ -147,7 +147,7 @@ class DecoderBlock(nn.Module):
         scores_mask = Q_mask @ K_mask.transpose(-1, -2) / math.sqrt(self.d_k)
 
         # Causal Mask
-        # triu：来一个上三角矩阵（下三角全是0），diagonal=1:对角线也不要了，都设成0
+        # triu：来一个上三角矩阵（下三角全是0）；diagonal=1:对角线也都是0
         mask = torch.triu(
             torch.full(
                 (M, M),
@@ -252,12 +252,12 @@ class Transformer(nn.Module):
         # Encoder Embedding
         input_embedded_en = self.embedding_token_en(
             source_token_ids
-        ) + self.embedding_position_en(position_ids_en).unsqueeze(0)
+        ) + self.embedding_position_en(position_ids_en)
 
         # Decoder Embedding
         input_embedded_de = self.embedding_token_de(
             decoder_input_ids
-        ) + self.embedding_position_de(position_ids_de).unsqueeze(0)
+        ) + self.embedding_position_de(position_ids_de)
 
         # Encoder
         encoder_output = self.encoder(input_embedded_en)

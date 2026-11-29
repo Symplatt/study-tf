@@ -92,7 +92,7 @@ position_ids_de = torch.arange(
 )
 
 # 位置嵌入
-# unsqueeze(0)为显示维度管理，只是为了让张量维度变化更明确，即使没有这一步，依然可以广播相加
+# unsqueeze(0)为显式维度管理，只是为了让张量维度变化更明确，即使没有这一步，依然可以广播相加
 position_embedded_en = embedding_position_en(position_ids_en).unsqueeze(0)
 position_embedded_de = embedding_position_de(position_ids_de).unsqueeze(0)
 
