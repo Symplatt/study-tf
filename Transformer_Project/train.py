@@ -12,14 +12,23 @@ else:
 
 
 def train(num_epochs=100, weights_path=WEIGHTS_PATH):
+
     weights_path = Path(weights_path)
+
     if weights_path.is_file():
         print(f"参数文件已存在，跳过训练：{weights_path}")
         return weights_path
 
+    if not torch.cuda.is_available():
+        raise RuntimeError(
+            "CUDA 不可用，请检查 NVIDIA 显卡驱动及 CUDA 版 PyTorch 是否已正确安装。"
+        )
+
     torch.manual_seed(42)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"current device:{device}")
+
+    device = torch.device("cuda")
+    print(f"current device:{device} ({torch.cuda.get_device_name(device)})")
+
     model = Transformer(**MODEL_CONFIG).to(device)
 
     # Encoder 输入 [B, N]
