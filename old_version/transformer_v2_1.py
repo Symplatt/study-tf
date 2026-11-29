@@ -15,7 +15,6 @@ from typing import Any
 
 import torch
 import math
-from transformer_v1 import K_en, V_en
 
 torch.manual_seed(42)
 
