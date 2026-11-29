@@ -22,8 +22,13 @@ BOS_ID = 10
 EOS_ID = 11
 WEIGHTS_PATH = Path(__file__).resolve().with_name("transformer_weights.pth")
 MODEL_CONFIG = dict(
-    V=V, H=8, d_model=64, d_ff=256, max_len=1024,
-    num_layers_en=6, num_layers_de=6,
+    V=V,
+    H=8,
+    d_model=64,
+    d_ff=256,
+    max_len=1024,
+    num_layers_en=6,
+    num_layers_de=6,
 )
 
 
@@ -36,7 +41,6 @@ class EncoderBlock(nn.Module):
         self.d_v = d_model // H
 
         # Multi-Head Self-Attention
-        # 使用 self. 保存为对象属性，之后的forward()还得用d_k和d_v呢
         self.linear_Q = nn.Linear(d_model, H * self.d_k)
         self.linear_K = nn.Linear(d_model, H * self.d_k)
         self.linear_V = nn.Linear(d_model, H * self.d_v)
