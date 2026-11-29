@@ -10,6 +10,10 @@ Transformer 全流程完整手搓【第二轮】（输入为一串数字，输�
 - Encoder 和 Decoder 的 d_model 相等
 """
 
+from ast import mod
+from base64 import decode
+from unittest import result
+
 import torch
 import torch.nn as nn
 import math
@@ -296,6 +300,30 @@ class Transformer(nn.Module):
         return logits
 
 
+def predict(model, source_ids):
+    model.eval()
+
+    with torch.no_grad():  # 实际预测时不计算梯度
+
+        # 构造 Encoder 的输入，sorce_ids本身有一个中括号，这里又有一个，所以shape是 [1, N]
+        source = torch.tensor([source_ids], dtype=torch.long, device=device)
+
+        # Decoder 初始输入只有 BOS [1, 1]
+        decoder_input = torch.tensor([[BOS_ID]], dtype=torch.long, device=device)
+
+        # 自回归生成
+        for _ in range(len(source_ids) + 1):
+            logits = model(source, decoder_input)
+            next_token = logits[:, -1, :].argmax(
+                dim=-1, keepdim=True
+            )  # [B,M,D] → [B,D] → [B,1]
+            if (next_token).item() == EOS_ID:
+                break
+            decoder_input = torch.cat([decoder_input, next_token], dim=-1)
+
+        return decoder_input[0, 1:].tolist()
+
+
 # 实例化
 model = Transformer(
     V=V, H=8, d_model=64, d_ff=256, max_len=1024, num_layers_en=6, num_layers_de=6
@@ -333,3 +361,12 @@ for epoch in range(num_epochs):
     # 打印 Loss
     if (epoch + 1) % 10 == 0:
         print(f"Epoch {epoch + 1:3d} | " f"Loss: {loss.item():.4f}")
+
+# 实际预测
+test_input = [1, 2, 4, 5]
+
+result = predict(model, test_input)
+
+print("输入:", test_input)
+print("期望:", test_input[::-1])
+print("预测:", result)
