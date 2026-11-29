@@ -11,6 +11,10 @@ else:
     from model import BOS_ID, EOS_ID, MODEL_CONFIG, V, WEIGHTS_PATH, Transformer
 
 
+NUM_SAMPLE = 5000
+SEQ_LEN = 4
+
+
 def train(num_epochs=100, weights_path=WEIGHTS_PATH):
 
     weights_path = Path(weights_path)
@@ -31,35 +35,25 @@ def train(num_epochs=100, weights_path=WEIGHTS_PATH):
 
     model = Transformer(**MODEL_CONFIG).to(device)
 
-    # Encoder 输入 [B, N]
-    source_token_ids = torch.tensor(
-        [
-            [1, 2, 3, 4],
-            [4, 3, 2, 1],
-            [1, 3, 5, 7],
-            [2, 4, 6, 8],
-            [9, 8, 7, 6],
-            [3, 6, 9, 2],
-            [5, 1, 4, 8],
-            [7, 2, 5, 9],
-        ],
-        dtype=torch.long,
-        device=device,
+    # 生成 Encoder 输入序列
+    source_token_ids = torch.randint(
+        1, V - 2, (NUM_SAMPLE, SEQ_LEN), dtype=torch.long, device=device
     )
 
-    # 目标内容：将输入序列逆序
+    # 生成倒序目标
     target_content_ids = torch.flip(source_token_ids, dims=[1])
 
     B = source_token_ids.shape[0]
 
+    # bos & eos
     bos = torch.full((B, 1), BOS_ID, dtype=torch.long, device=device)
     eos = torch.full((B, 1), EOS_ID, dtype=torch.long, device=device)
 
-    # Decoder 输入 [B,M]
-    decoder_input_ids = torch.cat([bos, target_content_ids], dim=-1)
+    # Decoder 输入
+    decoder_input_ids = torch.cat((bos, target_content_ids), dim=-1)
 
-    # 训练标签 [B, M]
-    target_token_ids = torch.cat([target_content_ids, eos], dim=-1)
+    # 训练标签
+    target_token_ids = torch.cat((target_content_ids, eos), dim=-1)
 
     # Loss Function
     loss_fn = nn.CrossEntropyLoss()

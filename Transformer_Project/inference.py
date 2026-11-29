@@ -28,8 +28,10 @@ def predict(model, source_ids):
 
     with torch.no_grad():  # 实际预测时不计算梯度
 
-        # 构造 Encoder 的输入，sorce_ids本身有一个中括号，这里又有一个，所以shape是 [1, N]
-        source = torch.tensor([source_ids], dtype=torch.long, device=device)
+        # 一维序列 [N] 增加批次维度，得到 [1, N]
+        source = torch.as_tensor(source_ids, dtype=torch.long, device=device).unsqueeze(
+            0
+        )
 
         # Decoder 初始输入只有 BOS [1, 1]
         decoder_input = torch.tensor([[BOS_ID]], dtype=torch.long, device=device)
@@ -49,10 +51,10 @@ def predict(model, source_ids):
 
 def main():
     model = load_model()
-    test_input = [1, 2, 4, 5]
+    test_input = torch.randint(1, 10, (4,))
     result = predict(model, test_input)
     print("输入:", test_input)
-    print("期望:", test_input[::-1])
+    print("期望:", test_input.flip(0))
     print("预测:", result)
 
 
