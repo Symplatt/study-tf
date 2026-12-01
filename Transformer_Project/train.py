@@ -61,6 +61,11 @@ def train(num_epochs=100, weights_path=WEIGHTS_PATH, *, start_time=None):
 
     # 初始化模型、损失函数和优化器
     model = Transformer(**MODEL_CONFIG).to(device)
+
+    # 统计参数量
+    total_params = sum(p.numel() for p in model.parameters())
+    print(f"模型总参数量：{total_params:,}")
+
     loss_fn = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
 
